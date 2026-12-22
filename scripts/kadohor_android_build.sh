@@ -14,5 +14,12 @@ if [ ! -f android/app/debug.keystore ]; then
   keytool -genkeypair -keystore android/app/debug.keystore -storepass android -alias androiddebugkey \
     -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 fi
+# build.gradle throws at configuration time when key.properties is missing, even for
+# assembleDebug: give it a throwaway keystore (never committed, runner only)
+if [ ! -f android/key.properties ]; then
+  keytool -genkeypair -keystore android/app/testers.keystore -storepass testersonly -alias testers \
+    -keypass testersonly -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Agent Testers,O=Test,C=US"
+  printf 'storeFile=testers.keystore\nstorePassword=testersonly\nkeyAlias=testers\nkeyPassword=testersonly\n' > android/key.properties
+fi
 cd android
 exec ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --build-cache
