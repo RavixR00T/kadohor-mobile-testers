@@ -8,6 +8,8 @@
 #    pipeline does not keep.
 set -euo pipefail
 printf '%s' "${BUILD_ARGS_SECRET:-}" | tr -d '\r' | bash
+if [ -f package.json ]; then npm ci || npm install; fi
+chmod +x android/gradlew   # the app repo was committed from Windows: no exec bit
 if [ ! -f android/app/debug.keystore ]; then
   keytool -genkeypair -keystore android/app/debug.keystore -storepass android -alias androiddebugkey \
     -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
